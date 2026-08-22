@@ -14,7 +14,7 @@ public class StaticTokenProvider extends OidcTokenProvider {
     private final String token;
 
     public StaticTokenProvider(String token) {
-        super("https://invalid.test/issuer", "client", "secret", "scope",
+        super("https://invalid.test/issuer", "client", "secret",
                 WebClient.builder().build(), new ObjectMapper());
         this.token = token;
     }

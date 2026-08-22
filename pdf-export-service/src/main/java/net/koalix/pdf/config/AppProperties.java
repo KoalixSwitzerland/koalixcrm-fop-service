@@ -19,7 +19,8 @@ public record AppProperties(
 ) {
     public record Crm(String baseUrl) {}
 
-    public record Oidc(String issuer, String clientId, String clientSecret, String scope) {}
+    /** No scope is requested — see {@code OidcTokenProvider}; matches the WFS M2M client. */
+    public record Oidc(String issuer, String clientId, String clientSecret) {}
 
     public record S3(String pdfBucket, String keyPrefix) {
         public S3 {
