@@ -33,7 +33,7 @@ class CrmApiClientTest {
         var webClient = WebClient.builder().build();
         var tokens = new OidcTokenProvider(
                 wireMock.baseUrl() + "/realms/koalix",
-                "pdf-worker", "secret", "",
+                "pdf-worker", "secret",
                 webClient, new ObjectMapper());
 
         client = new CrmApiClient(webClient, tokens, wireMock.baseUrl(), null, null);
@@ -88,11 +88,12 @@ class CrmApiClientTest {
         wireMock.stubFor(post(urlEqualTo("/koalixcrm_contracts/api/v1/9/commercial-document-media/"))
                 .willReturn(aResponse().withStatus(201).withHeader("Content-Type", "application/json")
                         .withBody("""
-                                {"id":101,"commercial_document":17,"s3_url":"http://s3/x.pdf","status":"completed"}
+                                {"id":101,"commercial_document":17,"s3_url":"pdf-exports/x.pdf","status":"completed"}
                                 """)));
 
+        // s3Url carries the RELATIVE key — Django rejects absolute URIs with 400.
         CommercialDocumentMediaDto body = new CommercialDocumentMediaDto(
-                null, 17L, 42L, "http://s3/x.pdf", "pdf-exports/x.pdf",
+                null, 17L, 42L, "pdf-exports/x.pdf",
                 "completed", "application/pdf", null, null, null);
 
         CommercialDocumentMediaDto created = client.createCommercialDocumentMedia(9L, body);
