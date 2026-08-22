@@ -49,7 +49,7 @@ public class Beans {
                                                ObjectMapper objectMapper) {
         var oidc = props.oidc();
         return new OidcTokenProvider(
-                oidc.issuer(), oidc.clientId(), oidc.clientSecret(), oidc.scope(),
+                oidc.issuer(), oidc.clientId(), oidc.clientSecret(),
                 webClient, objectMapper);
     }
 

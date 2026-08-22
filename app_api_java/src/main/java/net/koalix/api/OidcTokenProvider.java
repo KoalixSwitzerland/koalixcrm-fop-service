@@ -9,6 +9,7 @@ import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.reactive.function.BodyInserters;
 import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -22,6 +23,12 @@ import java.util.concurrent.atomic.AtomicReference;
  * caches both the token endpoint and the access token until
  * {@code exp - 30 s}.
  *
+ * <p>No {@code scope} is requested. Keycloak's client_credentials grant derives
+ * scopes from the service account's roles and rejects unknown scope values with
+ * {@code 400 invalid_scope}. This mirrors the WFS M2M client
+ * ({@code qq_wfs_utils/api_components/base_api_client.py}), which builds the
+ * same three-field payload, so both services behave identically.
+ *
  * <p>Thread-safe: the cached token is held in an {@link AtomicReference}.
  */
 public class OidcTokenProvider {
@@ -32,19 +39,17 @@ public class OidcTokenProvider {
     private final String issuer;
     private final String clientId;
     private final String clientSecret;
-    private final String scope;
     private final WebClient webClient;
     private final ObjectMapper objectMapper;
 
     private final AtomicReference<String> tokenEndpoint = new AtomicReference<>();
     private final AtomicReference<CachedToken> cached = new AtomicReference<>();
 
-    public OidcTokenProvider(String issuer, String clientId, String clientSecret, String scope,
+    public OidcTokenProvider(String issuer, String clientId, String clientSecret,
                              WebClient webClient, ObjectMapper objectMapper) {
         this.issuer = issuer;
         this.clientId = clientId;
         this.clientSecret = clientSecret;
-        this.scope = scope;
         this.webClient = webClient;
         this.objectMapper = objectMapper;
     }
@@ -67,16 +72,22 @@ public class OidcTokenProvider {
         form.add("grant_type", "client_credentials");
         form.add("client_id", clientId);
         form.add("client_secret", clientSecret);
-        if (scope != null && !scope.isBlank()) {
-            form.add("scope", scope);
+        JsonNode response;
+        try {
+            response = webClient.post()
+                    .uri(ep)
+                    .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                    .body(BodyInserters.fromFormData(form))
+                    .retrieve()
+                    .bodyToMono(JsonNode.class)
+                    .block();
+        } catch (WebClientResponseException e) {
+            // The body carries OAuth's `error` / `error_description`, which the bare
+            // status code hides — without it a 400/401 here is undiagnosable.
+            throw new IllegalStateException(
+                    "OIDC token request to " + ep + " failed with " + e.getStatusCode()
+                            + ": " + e.getResponseBodyAsString(), e);
         }
-        JsonNode response = webClient.post()
-                .uri(ep)
-                .contentType(MediaType.APPLICATION_FORM_URLENCODED)
-                .body(BodyInserters.fromFormData(form))
-                .retrieve()
-                .bodyToMono(JsonNode.class)
-                .block();
         if (response == null || !response.hasNonNull("access_token")) {
             throw new IllegalStateException("OIDC token endpoint returned no access_token");
         }
@@ -90,11 +101,18 @@ public class OidcTokenProvider {
 
     private String discoverTokenEndpoint() {
         String url = issuer.replaceAll("/+$", "") + "/.well-known/openid-configuration";
-        JsonNode doc = webClient.get()
-                .uri(url)
-                .retrieve()
-                .bodyToMono(JsonNode.class)
-                .block();
+        JsonNode doc;
+        try {
+            doc = webClient.get()
+                    .uri(url)
+                    .retrieve()
+                    .bodyToMono(JsonNode.class)
+                    .block();
+        } catch (WebClientResponseException e) {
+            throw new IllegalStateException(
+                    "OIDC discovery at " + url + " failed with " + e.getStatusCode()
+                            + ": " + e.getResponseBodyAsString(), e);
+        }
         if (doc == null || !doc.hasNonNull("token_endpoint")) {
             throw new IllegalStateException("OIDC discovery document has no token_endpoint: " + url);
         }

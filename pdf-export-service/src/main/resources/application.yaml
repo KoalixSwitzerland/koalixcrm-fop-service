@@ -21,7 +21,6 @@ koalixcrm:
     issuer: ${CELERY_WORKER_M2M_OIDC_ISSUER:}
     client-id: ${CELERY_WORKER_M2M_CLIENT_ID:}
     client-secret: ${CELERY_WORKER_M2M_CLIENT_SECRET:}
-    scope: ${CELERY_WORKER_M2M_SCOPE:}
   s3:
     pdf-bucket: ${S3_PDF_BUCKET:koalixcrm-pdf-exports}
     key-prefix: pdf-exports

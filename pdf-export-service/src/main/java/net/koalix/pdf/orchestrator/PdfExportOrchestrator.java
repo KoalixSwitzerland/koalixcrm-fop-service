@@ -133,7 +133,7 @@ public class PdfExportOrchestrator {
                 null,
                 cmd.sourceId(),
                 cmd.processId(),
-                s3Url.toString(),
+                // relative key, never the absolute URL — Django rejects absolute URIs
                 s3Key,
                 "completed",
                 "application/pdf",
