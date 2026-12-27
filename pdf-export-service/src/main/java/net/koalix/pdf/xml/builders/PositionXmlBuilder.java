@@ -32,13 +32,13 @@ public class PositionXmlBuilder implements XmlBuilder<CommercialDocumentPosition
             writeText(writer, "short_name", dto.unit().shortName());
             writer.writeEndElement();
         }
-        if (dto.productType() != null) {
-            writer.writeStartElement("product_type");
-            writeAttribute(writer, "id", dto.productType().id());
-            writeText(writer, "title", dto.productType().title());
-            writeText(writer, "product_type_identifier", dto.productType().productTypeIdentifier());
-            writeText(writer, "description", dto.productType().description());
-            writeText(writer, "tax_rate", dto.productType().taxRate());
+        if (dto.product() != null) {
+            writer.writeStartElement("product");
+            writeAttribute(writer, "id", dto.product().id());
+            writeText(writer, "title", dto.product().title());
+            writeText(writer, "product_type_identifier", dto.product().productTypeIdentifier());
+            writeText(writer, "description", dto.product().description());
+            writeText(writer, "tax_rate", dto.product().taxRate());
             writer.writeEndElement();
         }
         writer.writeEndElement();

@@ -2,6 +2,7 @@ package net.koalix.api.dto;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -14,7 +15,7 @@ public record CommercialDocumentPositionDto(
         String description,
         BigDecimal quantity,
         UnitDto unit,
-        ProductTypeDto productType,
+        @JsonProperty("product_type") ProductDto product,
         BigDecimal discount,
         BigDecimal positionPricePerUnit,
         BigDecimal positionTaxRate,

@@ -10,6 +10,10 @@ java {
     }
 }
 
+// The Spring Boot BOM pins every Testcontainers module, also the transitive core.
+// Current Docker engines reject API version 1.32, which releases before 1.21.4 use.
+extra["testcontainers.version"] = "1.21.4"
+
 repositories {
     mavenCentral()
 }
@@ -31,8 +35,8 @@ dependencies {
     testImplementation("org.springframework.boot:spring-boot-starter-test")
     testImplementation("org.apache.pdfbox:pdfbox:2.0.32")
     testImplementation("com.github.tomakehurst:wiremock-standalone:3.0.1")
-    testImplementation("org.testcontainers:junit-jupiter:1.20.3")
-    testImplementation("org.testcontainers:localstack:1.20.3")
+    testImplementation("org.testcontainers:junit-jupiter")
+    testImplementation("org.testcontainers:localstack")
     testImplementation("org.assertj:assertj-core:3.26.3")
 }
 
