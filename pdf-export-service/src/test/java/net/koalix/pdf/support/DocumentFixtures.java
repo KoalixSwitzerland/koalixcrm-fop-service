@@ -11,7 +11,7 @@ import net.koalix.api.dto.NestedPartyDto;
 import net.koalix.api.dto.NestedPartyDto.NestedOrganizationBlock;
 import net.koalix.api.dto.NestedPhoneAssignmentDto;
 import net.koalix.api.dto.NestedPostalAddressDto;
-import net.koalix.api.dto.ProductTypeDto;
+import net.koalix.api.dto.ProductDto;
 import net.koalix.api.dto.TaxSummaryEntry;
 import net.koalix.api.dto.TextParagraphDto;
 import net.koalix.api.dto.UserDto;
@@ -57,7 +57,7 @@ public final class DocumentFixtures {
                 List.of(new CommercialDocumentPositionDto(
                         201L, 10, "Consulting hour", new BigDecimal("10.00"),
                         null,
-                        new ProductTypeDto(301L, "CONS-H", "Consulting hour", null, null, null, "8.1"),
+                        new ProductDto(301L, "CONS-H", "Consulting hour", null, null, null, "8.1"),
                         BigDecimal.ZERO, new BigDecimal("120.00"),
                         null,
                         null,

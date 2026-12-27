@@ -5,7 +5,7 @@ import net.koalix.api.dto.CommercialDocumentPositionDto;
 import net.koalix.api.dto.CurrencyDto;
 import net.koalix.api.dto.NestedPartyDto;
 import net.koalix.api.dto.NestedPartyDto.NestedOrganizationBlock;
-import net.koalix.api.dto.ProductTypeDto;
+import net.koalix.api.dto.ProductDto;
 import net.koalix.api.dto.TaxSummaryEntry;
 import net.koalix.api.dto.UserDto;
 import net.koalix.api.dto.UserExtensionDto;
@@ -48,7 +48,7 @@ class XmlAggregatorTest {
                 List.of(new CommercialDocumentPositionDto(
                         201L, 10, "Consulting hour", new BigDecimal("10.00"),
                         null,
-                        new ProductTypeDto(301L, "CONS-H", "Consulting hour", null, null, null, "8.1"),
+                        new ProductDto(301L, "CONS-H", "Consulting hour", null, null, null, "8.1"),
                         BigDecimal.ZERO, new BigDecimal("120.00"),
                         null, null, new BigDecimal("1200.00"), new BigDecimal("97.20"), Boolean.FALSE)),
                 List.of(new TaxSummaryEntry("8.1", "1200.00", "97.20")),
@@ -69,5 +69,7 @@ class XmlAggregatorTest {
         assertThat(s).contains("<user_extension id=\"7\">");
         assertThat(s).contains("<tax_summary>");
         assertThat(s).contains("<tax_bucket rate=\"8.1\">");
+        assertThat(s).contains("<product id=\"301\"><title>Consulting hour</title>");
+        assertThat(s).doesNotContain("<product_type>").doesNotContain("<product_type ");
     }
 }

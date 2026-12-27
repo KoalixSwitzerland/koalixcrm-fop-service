@@ -172,7 +172,7 @@ Reconciliation is split into two tiers:
   introduced (reused by the rest):
   - Every data XPath rewritten onto the new tree
     (`commercial_document/party/display_name`, `.../party/postal_address`,
-    `.../items/position`, `product_type/title`, `../../currency/short_name`,
+    `.../items/position`, `product/title`, `../../currency/short_name`,
     `user_extension/user/first_name`, document-level totals, etc.).
   - **Subclass fields via `extra`.** `CommercialDocumentDto.extra` is now a
     `@JsonAnySetter` map, so `payable_until` / `iteration_number` (emitted by

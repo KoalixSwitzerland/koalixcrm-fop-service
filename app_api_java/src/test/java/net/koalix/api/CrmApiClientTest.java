@@ -2,7 +2,10 @@ package net.koalix.api;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.tomakehurst.wiremock.WireMockServer;
+import net.koalix.api.dto.CommercialDocumentDto;
 import net.koalix.api.dto.CommercialDocumentMediaDto;
+import net.koalix.api.dto.CommercialDocumentPositionDto;
+import net.koalix.api.dto.ProductDto;
 import net.koalix.api.dto.PdfExportProcessDto;
 import net.koalix.api.dto.PdfExportProcessPatchDto;
 import org.junit.jupiter.api.AfterEach;
@@ -99,6 +102,64 @@ class CrmApiClientTest {
         CommercialDocumentMediaDto created = client.createCommercialDocumentMedia(9L, body);
 
         assertThat(created.id()).isEqualTo(101L);
+    }
+
+    @Test
+    void getCommercialDocumentNested_bindsProductOfPosition() {
+        wireMock.stubFor(get(urlEqualTo("/koalixcrm_contracts/api/v1/9/quotations/44/nested/"))
+                .willReturn(okJson("""
+                        {
+                          "id": 44,
+                          "type": "Quotation",
+                          "items": [
+                            {
+                              "id": 201,
+                              "position_number": 10,
+                              "description": "Consulting hour",
+                              "quantity": "10.00",
+                              "unit": {"id": 3, "description": "Hour", "short_name": "h"},
+                              "product_type": {
+                                "id": 301,
+                                "product_type_identifier": "CONS-H",
+                                "title": "Consulting hour",
+                                "description": "Senior consulting",
+                                "base_uom": {"id": 3, "description": "Hour", "short_name": "h"},
+                                "tax_class": {"id": 2, "name": "Normalsatz"},
+                                "tax_rate": "8.10"
+                              },
+                              "position_price_per_unit": "120.00",
+                              "position_tax_rate": "8.10"
+                            },
+                            {
+                              "id": 202,
+                              "position_number": 20,
+                              "description": "Free text position",
+                              "product_type": null,
+                              "position_tax_rate": "2.60"
+                            }
+                          ]
+                        }
+                        """)));
+
+        CommercialDocumentDto doc = client.getCommercialDocumentNested(9L, "Quotation", 44L);
+
+        assertThat(doc.items()).hasSize(2);
+        ProductDto product = doc.items().get(0).product();
+        assertThat(product).isNotNull();
+        assertThat(product.id()).isEqualTo(301L);
+        assertThat(product.productTypeIdentifier()).isEqualTo("CONS-H");
+        assertThat(product.title()).isEqualTo("Consulting hour");
+        assertThat(product.description()).isEqualTo("Senior consulting");
+        assertThat(product.baseUom()).isNotNull();
+        assertThat(product.baseUom().id()).isEqualTo(3L);
+        assertThat(product.baseUom().shortName()).isEqualTo("h");
+        assertThat(product.taxClass()).isNotNull();
+        assertThat(product.taxClass().id()).isEqualTo(2L);
+        assertThat(product.taxClass().name()).isEqualTo("Normalsatz");
+        assertThat(product.taxRate()).isEqualTo("8.10");
+
+        CommercialDocumentPositionDto freeText = doc.items().get(1);
+        assertThat(freeText.product()).isNull();
     }
 
     @Test
