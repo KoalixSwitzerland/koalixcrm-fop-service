@@ -21,6 +21,9 @@ import static net.koalix.pdf.xml.XmlWriteSupport.writeText;
  *   &lt;koalixaccountingbalacesheet&gt;                              (or ...profitlossstatement)
  *     &lt;organisationname&gt;...&lt;/organisationname&gt;
  *     &lt;headerpicture&gt;/path/to/logo&lt;/headerpicture&gt;
+ *     &lt;periodTitle&gt;Year 2025&lt;/periodTitle&gt;
+ *     &lt;periodBegin&gt;2025-01-01&lt;/periodBegin&gt;
+ *     &lt;periodEnd&gt;2025-12-31&lt;/periodEnd&gt;
  *     &lt;Account accountType="A"&gt;
  *       &lt;AccountNumber&gt;1000&lt;/AccountNumber&gt;
  *       &lt;accountName&gt;Cash&lt;/accountName&gt;
@@ -56,6 +59,9 @@ public class AccountingXmlBuilder {
         writer.writeStartElement(type.rootElement());
         writeText(writer, "organisationname", organisationName);
         writeText(writer, "headerpicture", headerPicturePath);
+        writeText(writer, "periodTitle", period.title());
+        writeText(writer, "periodBegin", period.begin());
+        writeText(writer, "periodEnd", period.end());
 
         Set<String> filter = (type == AccountingReportType.BALANCE_SHEET)
                 ? BALANCE_SHEET_TYPES : PROFIT_LOSS_TYPES;

@@ -189,7 +189,8 @@ class FopRendererIT {
         assertThat(flat)
                 .contains("Koalix GmbH")
                 .contains("Cash").contains("Receivables").contains("Payables")
-                .contains("12.000,00");
+                .contains("FY2025, per 31.12.2025")
+                .contains("12’000.00");
     }
 
     /** Profit-loss flavour: earnings/spending accounts + TotalProfitLoss. */
@@ -203,8 +204,9 @@ class FopRendererIT {
         assertThat(flat)
                 .contains("Koalix GmbH")
                 .contains("Sales").contains("Rent")
-                .contains("50.000,00")
-                .contains("38.000,00");
+                .contains("FY2025, 01.01.2025 – 31.12.2025")
+                .contains("50’000.00")
+                .contains("38’000.00");
     }
 
     /** Render an accounting XML through the named XSL and return its flattened text. */
