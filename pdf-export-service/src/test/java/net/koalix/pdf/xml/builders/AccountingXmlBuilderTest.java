@@ -95,6 +95,17 @@ class AccountingXmlBuilderTest {
     }
 
     @Test
+    void bothReports_nameTheirPeriod() throws Exception {
+        for (AccountingReportType type : AccountingReportType.values()) {
+            byte[] xml = aggregator().buildAccounting(sampleReport(), type, null, null);
+
+            assertThat(new String(xml, StandardCharsets.UTF_8)).contains(
+                    "<periodTitle>FY 2018</periodTitle>"
+                            + "<periodBegin>2018-01-01</periodBegin><periodEnd>2018-12-31</periodEnd>");
+        }
+    }
+
+    @Test
     void missingOrganisationName_omitsElementRatherThanEmitBlank() throws Exception {
         byte[] xml = aggregator().buildAccounting(
                 sampleReport(), BALANCE_SHEET, null, "/tmp/logo.jpg");
