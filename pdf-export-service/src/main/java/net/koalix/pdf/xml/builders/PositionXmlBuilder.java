@@ -22,8 +22,10 @@ public class PositionXmlBuilder implements XmlBuilder<CommercialDocumentPosition
         writeText(writer, "quantity", dto.quantity());
         writeText(writer, "discount", dto.discount());
         writeText(writer, "position_price_per_unit", dto.positionPricePerUnit());
-        writeText(writer, "last_calculated_price", dto.lastCalculatedPrice());
-        writeText(writer, "last_calculated_tax", dto.lastCalculatedTax());
+        writeText(writer, "last_pricing_date", dto.lastPricingDate());
+        writeText(writer, "net_price", dto.netPrice());
+        writeText(writer, "tax_amount", dto.taxAmount());
+        writeText(writer, "gross_price", dto.grossPrice());
 
         if (dto.unit() != null) {
             writer.writeStartElement("unit");
@@ -38,6 +40,8 @@ public class PositionXmlBuilder implements XmlBuilder<CommercialDocumentPosition
             writeText(writer, "title", dto.product().title());
             writeText(writer, "product_type_identifier", dto.product().productTypeIdentifier());
             writeText(writer, "description", dto.product().description());
+            writeText(writer, "sku", dto.product().sku());
+            writeText(writer, "characteristics", dto.product().characteristics());
             writeText(writer, "tax_rate", dto.product().taxRate());
             writer.writeEndElement();
         }

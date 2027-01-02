@@ -20,8 +20,9 @@ public record CommercialDocumentPositionDto(
         BigDecimal positionPricePerUnit,
         BigDecimal positionTaxRate,
         LocalDate lastPricingDate,
-        BigDecimal lastCalculatedPrice,
-        BigDecimal lastCalculatedTax,
+        BigDecimal netPrice,
+        BigDecimal taxAmount,
+        BigDecimal grossPrice,
         Boolean overwriteProductPrice
 ) {
 }

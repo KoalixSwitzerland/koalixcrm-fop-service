@@ -156,8 +156,7 @@ public class PdfExportOrchestrator {
 
         TemplateAssets assets = templateFetcher.fetch(template);
         String headerPicture = assets.logoFile() == null ? null : assets.logoFile().toString();
-        // TODO(#404): wire organisationname from a user-scoped source.
-        byte[] xmlDocument = xmlAggregator.buildAccounting(period, reportType, null, headerPicture);
+        byte[] xmlDocument = xmlAggregator.buildAccounting(period, reportType, headerPicture);
         byte[] pdf = renderer.render(xmlDocument, assets);
 
         String s3Key = uploader.keyFor(cmd.sourceModel(), cmd.sourceId(), cmd.processId());

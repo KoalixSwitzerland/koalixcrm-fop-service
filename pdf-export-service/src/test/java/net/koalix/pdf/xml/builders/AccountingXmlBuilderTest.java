@@ -29,6 +29,10 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class AccountingXmlBuilderTest {
 
     private AccountingPeriodReportDto sampleReport() {
+        return sampleReport("ACME SA", "EUR");
+    }
+
+    private AccountingPeriodReportDto sampleReport(String organisationName, String bookingCurrency) {
         return new AccountingPeriodReportDto(
                 1L, "FY 2018", LocalDate.of(2018, 1, 1), LocalDate.of(2018, 12, 31),
                 10L, 11L,
@@ -47,7 +51,7 @@ class AccountingXmlBuilderTest {
                         new AccountBookingSumsDto(103L, 5000, "Rent", "S",
                                 new BigDecimal("200"), new BigDecimal("250"),
                                 new BigDecimal("50"), new BigDecimal("250"))
-                ));
+                ), organisationName, bookingCurrency);
     }
 
     private XmlAggregator aggregator() {
@@ -58,7 +62,7 @@ class AccountingXmlBuilderTest {
     @Test
     void balanceSheet_selectsAssetsAndLiabilities_andUsesThroughNow() throws Exception {
         byte[] xml = aggregator().buildAccounting(
-                sampleReport(), BALANCE_SHEET, "ACME SA", "/tmp/logo.jpg");
+                sampleReport(), BALANCE_SHEET, "/tmp/logo.jpg");
         String s = new String(xml, StandardCharsets.UTF_8);
 
         assertThat(s).contains("<koalixaccountingbalacesheet>");
@@ -80,7 +84,7 @@ class AccountingXmlBuilderTest {
     @Test
     void profitLoss_selectsEarningsAndSpendings_andUsesWithinPeriod() throws Exception {
         byte[] xml = aggregator().buildAccounting(
-                sampleReport(), PROFIT_LOSS, "ACME SA", "/tmp/logo.jpg");
+                sampleReport(), PROFIT_LOSS, "/tmp/logo.jpg");
         String s = new String(xml, StandardCharsets.UTF_8);
 
         assertThat(s).contains("<koalixaccountingprofitlossstatement>");
@@ -97,7 +101,7 @@ class AccountingXmlBuilderTest {
     @Test
     void bothReports_nameTheirPeriod() throws Exception {
         for (AccountingReportType type : AccountingReportType.values()) {
-            byte[] xml = aggregator().buildAccounting(sampleReport(), type, null, null);
+            byte[] xml = aggregator().buildAccounting(sampleReport(), type, null);
 
             assertThat(new String(xml, StandardCharsets.UTF_8)).contains(
                     "<periodTitle>FY 2018</periodTitle>"
@@ -106,11 +110,21 @@ class AccountingXmlBuilderTest {
     }
 
     @Test
-    void missingOrganisationName_omitsElementRatherThanEmitBlank() throws Exception {
+    void bothReports_nameOrganisationAndBookingCurrency() throws Exception {
+        for (AccountingReportType type : AccountingReportType.values()) {
+            byte[] xml = aggregator().buildAccounting(sampleReport(), type, null);
+
+            assertThat(new String(xml, StandardCharsets.UTF_8)).contains(
+                    "<organisationname>ACME SA</organisationname><currency>EUR</currency>");
+        }
+    }
+
+    @Test
+    void missingOrganisationNameAndCurrency_omitElementsRatherThanEmitBlank() throws Exception {
         byte[] xml = aggregator().buildAccounting(
-                sampleReport(), BALANCE_SHEET, null, "/tmp/logo.jpg");
+                sampleReport(null, null), BALANCE_SHEET, "/tmp/logo.jpg");
         String s = new String(xml, StandardCharsets.UTF_8);
-        assertThat(s).doesNotContain("<organisationname>");
+        assertThat(s).doesNotContain("<organisationname>").doesNotContain("<currency>");
     }
 
     @Test

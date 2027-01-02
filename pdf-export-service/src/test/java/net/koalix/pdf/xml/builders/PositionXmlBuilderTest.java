@@ -2,14 +2,13 @@ package net.koalix.pdf.xml.builders;
 
 import net.koalix.api.dto.CommercialDocumentPositionDto;
 import net.koalix.api.dto.ProductDto;
-import net.koalix.api.dto.TaxDto;
-import net.koalix.api.dto.UnitDto;
 import org.junit.jupiter.api.Test;
 
 import javax.xml.stream.XMLOutputFactory;
 import javax.xml.stream.XMLStreamWriter;
 import java.io.StringWriter;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -33,14 +32,15 @@ class PositionXmlBuilderTest {
                 201L, 10, "Consulting hour", new BigDecimal("10.00"),
                 null, product,
                 BigDecimal.ZERO, new BigDecimal("120.00"), new BigDecimal("8.10"),
-                null, new BigDecimal("1200.00"), new BigDecimal("97.20"), Boolean.FALSE);
+                LocalDate.of(2027, 1, 2),
+                new BigDecimal("1200.00"), new BigDecimal("97.20"), new BigDecimal("1297.20"), Boolean.FALSE);
     }
 
     @Test
     void writesProductElementWithChildren() throws Exception {
         ProductDto product = new ProductDto(
                 301L, "CONS-H", "Consulting hour", "Senior consulting",
-                new UnitDto(3L, "Hour", "h"), new TaxDto(2L, "Normalsatz"), "8.10");
+                "CONS-H-SENIOR", "Level: senior", "8.10");
 
         String xml = write(position(product));
 
@@ -48,6 +48,8 @@ class PositionXmlBuilderTest {
         assertThat(xml).contains("<title>Consulting hour</title>");
         assertThat(xml).contains("<product_type_identifier>CONS-H</product_type_identifier>");
         assertThat(xml).contains("<description>Senior consulting</description>");
+        assertThat(xml).contains("<sku>CONS-H-SENIOR</sku>");
+        assertThat(xml).contains("<characteristics>Level: senior</characteristics>");
         assertThat(xml).contains("<tax_rate>8.10</tax_rate>");
         assertThat(xml).doesNotContain("<product_type>").doesNotContain("<product_type ");
     }
@@ -59,7 +61,15 @@ class PositionXmlBuilderTest {
         String xml = write(position(product));
 
         String productElement = xml.substring(xml.indexOf("<product "), xml.indexOf("</product>"));
-        assertThat(productElement).doesNotContain("<description>");
+        assertThat(productElement).doesNotContain("<description>").doesNotContain("<sku>")
+                .doesNotContain("<characteristics>");
+    }
+
+    @Test
+    void writesTheAmountsOfThePosition() throws Exception {
+        assertThat(write(position(null))).contains(
+                "<last_pricing_date>2027-01-02</last_pricing_date><net_price>1200.00</net_price>"
+                        + "<tax_amount>97.20</tax_amount><gross_price>1297.20</gross_price>");
     }
 
     @Test

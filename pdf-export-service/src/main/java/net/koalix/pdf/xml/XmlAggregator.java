@@ -106,13 +106,12 @@ public class XmlAggregator {
      */
     public byte[] buildAccounting(AccountingPeriodReportDto period,
                                   AccountingReportType type,
-                                  String organisationName,
                                   String headerPicturePath) throws IOException {
         try (ByteArrayOutputStream out = new ByteArrayOutputStream()) {
             XMLStreamWriter writer = outputFactory.createXMLStreamWriter(out, "UTF-8");
             try {
                 writer.writeStartDocument("UTF-8", "1.0");
-                accountingBuilder.write(writer, period, type, organisationName, headerPicturePath);
+                accountingBuilder.write(writer, period, type, headerPicturePath);
                 writer.writeEndDocument();
             } finally {
                 writer.close();

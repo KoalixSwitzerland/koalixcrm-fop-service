@@ -87,7 +87,7 @@
       <fo:table-row>
         <fo:table-cell xsl:use-attribute-sets="cell"><fo:block>Konto</fo:block></fo:table-cell>
         <fo:table-cell xsl:use-attribute-sets="cell"><fo:block>Bezeichnung</fo:block></fo:table-cell>
-        <fo:table-cell xsl:use-attribute-sets="cell"><fo:block text-align="end">Betrag CHF</fo:block></fo:table-cell>
+        <fo:table-cell xsl:use-attribute-sets="cell"><fo:block text-align="end">Betrag<xsl:if test="string(/*/currency)"><xsl:text> </xsl:text><xsl:value-of select="/*/currency"/></xsl:if></fo:block></fo:table-cell>
       </fo:table-row>
     </fo:table-header>
     <fo:table-body>

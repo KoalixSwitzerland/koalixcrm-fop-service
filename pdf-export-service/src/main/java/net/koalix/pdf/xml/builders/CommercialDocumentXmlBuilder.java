@@ -49,8 +49,9 @@ public class CommercialDocumentXmlBuilder implements XmlBuilder<CommercialDocume
         writeText(writer, "description", dto.description());
         writeText(writer, "discount", dto.discount());
         writeText(writer, "last_pricing_date", dto.lastPricingDate());
-        writeText(writer, "last_calculated_price", dto.lastCalculatedPrice());
-        writeText(writer, "last_calculated_tax", dto.lastCalculatedTax());
+        writeText(writer, "net_price", dto.netPrice());
+        writeText(writer, "tax_amount", dto.taxAmount());
+        writeText(writer, "gross_price", dto.grossPrice());
         writeText(writer, "date_of_creation", dto.dateOfCreation());
         writeText(writer, "last_modification", dto.lastModification());
         writeText(writer, "custom_date_field", dto.customDateField());

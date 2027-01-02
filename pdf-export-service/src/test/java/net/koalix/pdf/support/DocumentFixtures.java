@@ -52,7 +52,7 @@ public final class DocumentFixtures {
                 new CurrencyDto(1L, "Swiss Franc", "CHF", new BigDecimal("0.05")),
                 "EXT-1", "Integration test invoice",
                 BigDecimal.ZERO, null,
-                new BigDecimal("1200.00"), new BigDecimal("97.20"),
+                new BigDecimal("1200.00"), new BigDecimal("97.20"), new BigDecimal("1297.20"),
                 null, null, null, 3L,
                 List.of(new CommercialDocumentPositionDto(
                         201L, 10, "Consulting hour", new BigDecimal("10.00"),
@@ -61,7 +61,7 @@ public final class DocumentFixtures {
                         BigDecimal.ZERO, new BigDecimal("120.00"),
                         null,
                         null,
-                        new BigDecimal("1200.00"), new BigDecimal("97.20"),
+                        new BigDecimal("1200.00"), new BigDecimal("97.20"), new BigDecimal("1297.20"),
                         Boolean.FALSE)),
                 List.of(new TaxSummaryEntry("8.1", "1200.00", "97.20")),
                 List.of(
@@ -113,7 +113,8 @@ public final class DocumentFixtures {
                         new AccountBookingSumsDto(4L, 3000, "Sales", "E",
                                 new BigDecimal("50000.00"), new BigDecimal("50000.00"), BigDecimal.ZERO, new BigDecimal("50000.00")),
                         new AccountBookingSumsDto(5L, 4000, "Rent", "S",
-                                new BigDecimal("12000.00"), new BigDecimal("12000.00"), BigDecimal.ZERO, new BigDecimal("12000.00"))));
+                                new BigDecimal("12000.00"), new BigDecimal("12000.00"), BigDecimal.ZERO, new BigDecimal("12000.00"))),
+                "Koalix GmbH", "CHF");
     }
 
     public static UserExtensionDto userExtension() {
