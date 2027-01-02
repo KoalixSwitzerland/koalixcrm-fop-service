@@ -184,7 +184,7 @@ class FopRendererIT {
         byte[] xml = aggregator.buildAccounting(
                 DocumentFixtures.accountingPeriod(),
                 net.koalix.pdf.xml.builders.AccountingReportType.BALANCE_SHEET,
-                "Koalix GmbH", null);
+                null);
         String flat = renderToText("balancesheet.xsl", xml);
         assertThat(flat)
                 .contains("Koalix GmbH")
@@ -199,7 +199,7 @@ class FopRendererIT {
         byte[] xml = aggregator.buildAccounting(
                 DocumentFixtures.accountingPeriod(),
                 net.koalix.pdf.xml.builders.AccountingReportType.PROFIT_LOSS,
-                "Koalix GmbH", null);
+                null);
         String flat = renderToText("profitlossstatement.xsl", xml);
         assertThat(flat)
                 .contains("Koalix GmbH")

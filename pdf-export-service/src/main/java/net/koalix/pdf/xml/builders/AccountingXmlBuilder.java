@@ -20,6 +20,7 @@ import static net.koalix.pdf.xml.XmlWriteSupport.writeText;
  * <pre>
  *   &lt;koalixaccountingbalacesheet&gt;                              (or ...profitlossstatement)
  *     &lt;organisationname&gt;...&lt;/organisationname&gt;
+ *     &lt;currency&gt;CHF&lt;/currency&gt;
  *     &lt;headerpicture&gt;/path/to/logo&lt;/headerpicture&gt;
  *     &lt;periodTitle&gt;Year 2025&lt;/periodTitle&gt;
  *     &lt;periodBegin&gt;2025-01-01&lt;/periodBegin&gt;
@@ -54,10 +55,10 @@ public class AccountingXmlBuilder {
     public void write(XMLStreamWriter writer,
                       AccountingPeriodReportDto period,
                       AccountingReportType type,
-                      String organisationName,
                       String headerPicturePath) throws XMLStreamException {
         writer.writeStartElement(type.rootElement());
-        writeText(writer, "organisationname", organisationName);
+        writeText(writer, "organisationname", period.organisationName());
+        writeText(writer, "currency", period.bookingCurrency());
         writeText(writer, "headerpicture", headerPicturePath);
         writeText(writer, "periodTitle", period.title());
         writeText(writer, "periodBegin", period.begin());

@@ -16,6 +16,7 @@ import org.springframework.web.reactive.function.client.WebClient;
 import static com.github.tomakehurst.wiremock.client.WireMock.*;
 import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.options;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.entry;
 
 class CrmApiClientTest {
 
@@ -111,6 +112,7 @@ class CrmApiClientTest {
                         {
                           "id": 44,
                           "type": "Quotation",
+                          "valid_until": "2027-02-01",
                           "items": [
                             {
                               "id": 201,
@@ -123,11 +125,14 @@ class CrmApiClientTest {
                                 "product_type_identifier": "CONS-H",
                                 "title": "Consulting hour",
                                 "description": "Senior consulting",
-                                "base_uom": {"id": 3, "description": "Hour", "short_name": "h"},
-                                "tax_class": {"id": 2, "name": "Normalsatz"},
+                                "sku": "CONS-H-SENIOR",
+                                "characteristics": "Level: senior",
                                 "tax_rate": "8.10"
                               },
-                              "position_price_per_unit": "120.00",
+                              "position_price_per_unit": "120.000000",
+                              "net_price": "1200.00",
+                              "tax_amount": "97.20",
+                              "gross_price": "1297.20",
                               "position_tax_rate": "8.10"
                             },
                             {
@@ -143,6 +148,7 @@ class CrmApiClientTest {
 
         CommercialDocumentDto doc = client.getCommercialDocumentNested(9L, "Quotation", 44L);
 
+        assertThat(doc.extra()).containsExactly(entry("valid_until", "2027-02-01"));
         assertThat(doc.items()).hasSize(2);
         ProductDto product = doc.items().get(0).product();
         assertThat(product).isNotNull();
@@ -150,13 +156,13 @@ class CrmApiClientTest {
         assertThat(product.productTypeIdentifier()).isEqualTo("CONS-H");
         assertThat(product.title()).isEqualTo("Consulting hour");
         assertThat(product.description()).isEqualTo("Senior consulting");
-        assertThat(product.baseUom()).isNotNull();
-        assertThat(product.baseUom().id()).isEqualTo(3L);
-        assertThat(product.baseUom().shortName()).isEqualTo("h");
-        assertThat(product.taxClass()).isNotNull();
-        assertThat(product.taxClass().id()).isEqualTo(2L);
-        assertThat(product.taxClass().name()).isEqualTo("Normalsatz");
+        assertThat(product.sku()).isEqualTo("CONS-H-SENIOR");
+        assertThat(product.characteristics()).isEqualTo("Level: senior");
         assertThat(product.taxRate()).isEqualTo("8.10");
+
+        assertThat(doc.items().get(0).netPrice()).isEqualByComparingTo("1200.00");
+        assertThat(doc.items().get(0).taxAmount()).isEqualByComparingTo("97.20");
+        assertThat(doc.items().get(0).grossPrice()).isEqualByComparingTo("1297.20");
 
         CommercialDocumentPositionDto freeText = doc.items().get(1);
         assertThat(freeText.product()).isNull();

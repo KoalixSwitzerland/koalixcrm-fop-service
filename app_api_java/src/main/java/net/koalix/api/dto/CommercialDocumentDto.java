@@ -7,6 +7,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -47,8 +48,9 @@ public record CommercialDocumentDto(
         String description,
         BigDecimal discount,
         LocalDate lastPricingDate,
-        BigDecimal lastCalculatedPrice,
-        BigDecimal lastCalculatedTax,
+        BigDecimal netPrice,
+        BigDecimal taxAmount,
+        BigDecimal grossPrice,
         OffsetDateTime dateOfCreation,
         OffsetDateTime lastModification,
         LocalDate customDateField,
@@ -57,6 +59,15 @@ public record CommercialDocumentDto(
         List<TaxSummaryEntry> taxSummary,
         List<TextParagraphDto> textParagraphs,
         Long userExtension,
-        @JsonAnySetter Map<String, Object> extra
+        Map<String, Object> extra
 ) {
+    public CommercialDocumentDto {
+        extra = extra == null ? new LinkedHashMap<>() : extra;
+    }
+
+    /** A method, because Jackson before 2.18 ignores the annotation on a record component. */
+    @JsonAnySetter
+    void putExtra(String name, Object value) {
+        extra.put(name, value);
+    }
 }

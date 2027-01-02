@@ -456,9 +456,9 @@
                 <fo:table-cell border-color="black" border-style="solid" border-width="0.5pt" padding="5.0pt">
                    <fo:block  text-align="end" font-size="8pt">
                       <xsl:choose>
-                         <xsl:when test="not(last_calculated_price)">-</xsl:when>
+                         <xsl:when test="not(net_price)">-</xsl:when>
                          <xsl:otherwise>
-                            <xsl:value-of select="format-number(last_calculated_price, '#.##0,00', 'european')"/>
+                            <xsl:value-of select="format-number(net_price, '#.##0,00', 'european')"/>
                             <xsl:text> </xsl:text>
                             <xsl:value-of select="../../currency/short_name"/>
                          </xsl:otherwise>
@@ -490,9 +490,9 @@
                                padding="5.0pt">
                    <fo:block  text-align="end" font-size="8pt">
                       <xsl:choose>
-                         <xsl:when test="commercial_document/last_calculated_price/None">-</xsl:when>
+                         <xsl:when test="commercial_document/net_price/None">-</xsl:when>
                          <xsl:otherwise>
-                            <xsl:value-of select="format-number(commercial_document/last_calculated_price, '#.##0,00', 'european')"/>
+                            <xsl:value-of select="format-number(commercial_document/net_price, '#.##0,00', 'european')"/>
                             <xsl:text> </xsl:text>
                             <xsl:value-of select="commercial_document/currency/short_name"/>
                          </xsl:otherwise>
@@ -501,7 +501,7 @@
                 </fo:table-cell>
              </fo:table-row>
 	     <xsl:choose>
-                <xsl:when test="commercial_document/last_calculated_tax!='0.00'">
+                <xsl:when test="commercial_document/tax_amount!='0.00'">
 	           <fo:table-row keep-together="always" keep-with-previous="always">
                       <fo:table-cell number-columns-spanned="2">
                          <fo:block text-align="start" > </fo:block>
@@ -515,7 +515,7 @@
                                      border-width="0.5pt"
                                      padding="5.0pt">
                          <fo:block  text-align="end" font-size="8pt">
-                            <xsl:value-of select="format-number(commercial_document/last_calculated_tax, '#.##0,00', 'european')"/><xsl:text> </xsl:text><xsl:text> </xsl:text><xsl:value-of select="commercial_document/currency/short_name"/>
+                            <xsl:value-of select="format-number(commercial_document/tax_amount, '#.##0,00', 'european')"/><xsl:text> </xsl:text><xsl:text> </xsl:text><xsl:value-of select="commercial_document/currency/short_name"/>
                          </fo:block>
                       </fo:table-cell>
 		   </fo:table-row>
@@ -555,9 +555,9 @@
                                padding="5.0pt">
                    <fo:block  text-align="end" font-weight="bold" font-size="8pt">
                       <xsl:choose>
-                         <xsl:when test="commercial_document/last_calculated_price/None">-</xsl:when>
+                         <xsl:when test="commercial_document/net_price/None">-</xsl:when>
                          <xsl:otherwise>
-                            <xsl:value-of select="format-number(commercial_document/last_calculated_price+commercial_document/last_calculated_tax, '#.##0,00', 'european')"/><xsl:text> </xsl:text><xsl:value-of select="commercial_document/currency/short_name"/>
+                            <xsl:value-of select="format-number(commercial_document/gross_price, '#.##0,00', 'european')"/><xsl:text> </xsl:text><xsl:value-of select="commercial_document/currency/short_name"/>
                          </xsl:otherwise>
                       </xsl:choose>
                    </fo:block>

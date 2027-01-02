@@ -27,6 +27,8 @@ public record AccountingPeriodReportDto(
         BigDecimal overallSpendings,
         BigDecimal overallAssets,
         BigDecimal overallLiabilities,
-        List<AccountBookingSumsDto> accounts
+        List<AccountBookingSumsDto> accounts,
+        String organisationName,
+        String bookingCurrency
 ) {
 }
